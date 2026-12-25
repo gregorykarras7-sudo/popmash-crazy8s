@@ -1,4 +1,6 @@
-# PopMash Kernal Crazy 8s v1.2.8
+# PopMash Kernal Crazy 8s v1.2.9
+
+**v1.2.9:** 🔊 **Sound: ON/OFF master toggle** on the home screen — controls music + sound effects together (overrides the separate 🎵 Music / 🔊 Effects toggles, which keep their own settings), saved on this device, default ON at a comfortable volume (music/effects turned down — was loud). 🗣️ **Narrate fixed for Android phones** — tapping 🔊 Narrate in How to play / Welcome now speaks reliably (no cancel-before-speak, on-device voice preferred, shorter chunks, tap again to stop); Narrate speaks on tap even when master Sound is OFF.
 
 **v1.2.8:** 🚀 Launch build — version bumped everywhere (footer/APP_VERSION/support/manifest/service-worker cache) and local-test wording removed for public launch at https://popmashcrazy8s.pages.dev/ (GoatCounter /popmashcrazy8s/). Launch assets are text SVG wrappers with embedded optimized images (logo.svg / icon.svg / og-card.svg, like Battleship) so the text-only GitHub snapshot push carries them; binary logo.webp/icon PNGs/og-card.png stay local only, and index/manifest/service worker reference the .svg files.
 
