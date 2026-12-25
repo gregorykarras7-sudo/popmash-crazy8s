@@ -218,12 +218,12 @@ footer{text-align:center;color:#6f7bb8;font-weight:600;margin-top:24px}footer a{
 <button type="button" data-pmf-suggest class="btn small gold">💡 Suggest a Game</button>
 <button type="button" data-support-feedback class="btn small ghost">💬 Support &amp; Feedback</button>
 </div>
-<p style="margin-top:10px">PopMash Kernal Crazy 8s · a <a href="https://popmash.pages.dev/?src=popmashcrazy8s">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.3.0</span></p>
+<p style="margin-top:10px">PopMash Kernal Crazy 8s · a <a href="https://popmash.pages.dev/?src=popmashcrazy8s">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.3.1</span></p>
 </footer>
 </div>
 <script>
 'use strict';
-var APP_VERSION='v1.3.0';
+var APP_VERSION='v1.3.1';
 var $=function(id){return document.getElementById(id)};
 var SUITS={S:'♠️',H:'♥️',D:'♦️',C:'♣️'},SUITNAME={S:'Spades',H:'Hearts',D:'Diamonds',C:'Clubs'};
 var RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
@@ -1100,7 +1100,7 @@ window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refr
 })();
 </script>
 
-<!-- PopMash Support & Suggest popup v1.3.0 -->
+<!-- PopMash Support & Suggest popup v1.3.1 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -1128,7 +1128,7 @@ window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refr
 </div>
 <script>
 (function(){
- var APP='PopMash Kernal Crazy 8s', VER='v1.3.0', EMAIL='popmashgames@gmail.com';
+ var APP='PopMash Kernal Crazy 8s', VER='v1.3.1', EMAIL='popmashgames@gmail.com';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -1266,7 +1266,7 @@ window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refr
 <!-- PM-WELCOME-SLIDES -->
 <script>
 (function(){
-var D={"id": "popmash-crazy8s", "name": "Kernal Crazy 8s", "slides": [["👋 Welcome to Kernal Crazy 8s", ["The classic card game, PopMash style.", "Play bots or invite friends to your room — 2 to 5 players."]], ["🎮 How to Play", ["Tap a card that matches the suit or the number.", "No match? Draw one. If it plays, you may play it — otherwise your turn passes.", "First to use all their cards wins — then the winner is announced! 🏆"]], ["📖 Rules", ["8s are wild — name the next suit. Tap 👀 See my hand in the popup to check your cards first.", "Doubles, triples and quadruples of the same number can play together. The top card sets the suit. 👀 See my hand toggles back and forth.", "⚙️ House Rules: you choose what Aces, Jacks, 2s and Q♠️ do — set them in ⚙️ Settings under the play buttons."]], ["📖 Rules — Watch Out", ["Classic house rules: Jack misses a turn, Ace reverses, 2 picks up 2, Q♠️ picks up 5 unless A♠️ cancels.", "Classic: 8 cards each — first to use all their cards wins. Countdown: first down to 0 wins."]], ["⭐ Good to Know", ["Room chat is built in.","🌈 The Wild Card Tracker shows everyone's wild rank and counts wild cards played.", "Tap 👋 Welcome & Rules at the bottom to see this again."]]]},KEY='pm_welcome_'+D.id+'_v1',i=0,ov=null;
+var D={"id": "popmash-crazy8s", "name": "Kernal Crazy 8s", "slides": [["👋 Welcome to Kernal Crazy 8s", ["The classic card game, PopMash style.", "Play bots or invite friends to your room — 2 to 5 players."]], ["🎮 How to Play", ["Tap a card that matches the suit or the number.", "No match? Draw one. If it plays, you may play it — otherwise your turn passes.", "First to use all their cards wins — then the winner is announced! 🏆"]], ["📖 Rules", ["8s are wild — name the next suit. Tap 👀 See my hand in the popup to check your cards first.", "Doubles, triples and quadruples of the same number can play together. The top card sets the suit. 👀 See my hand toggles back and forth.", "⚙️ House Rules: you choose what Aces, Jacks, 2s and Q♠️ do — set them in ⚙️ Settings under the play buttons."]], ["📖 Rules — Watch Out", ["Classic house rules: Jack misses a turn, Ace reverses, 2 picks up 2, Q♠️ picks up 5 unless A♠️ cancels.", "Classic: 8 cards each — first to use all their cards wins. Countdown: first down to 0 wins."]], ["⭐ Good to Know", ["Room chat is built in.","🌈 The Wild Card Tracker shows everyone's wild rank and counts wild cards played.", "Tap 👋 Welcome & Rules at the bottom to see this again."]]]};window.PMWelcomeSlides=D.slides;var KEY='pm_welcome_'+D.id+'_v1',i=0,ov=null;
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function seen(){try{return localStorage.getItem(KEY)==='1'}catch(e){return false}}
 function mark(){try{localStorage.setItem(KEY,'1')}catch(e){}}
@@ -1427,7 +1427,7 @@ try{new MutationObserver(function(){paint();}).observe(document.documentElement,
 <script>
 (function(){
 if(window.PMNarrate)return;
-var speaking=false,activeBtn=null,queue=[],utterances=[],retained=[],current=null,watchers=[],keepAlive=null;
+var speaking=false,activeBtn=null,queue=[],utterances=[],retained=[],current=null,watchers=[],keepAlive=null,quietChecks=0;
 function clean(t){
  t=(t||'')
   .replace(/Q\s*♠\uFE0F?/g,'Queen of spades').replace(/A\s*♠\uFE0F?/g,'Ace of spades')
@@ -1474,7 +1474,7 @@ function pickVoice(){
    else{if(lang==='en-gb')s+=24;else if(lang==='en-ca')s+=14;else if(lang==='en-us')s+=8;}
    if(s>bs){bs=s;best=v;}
   });
-  return best;
+  return bs<0?null:best;
  }catch(e){return null}
 }
 function setBtn(on){
@@ -1522,6 +1522,12 @@ function makeUtterance(text){
  };
  return u;
 }
+function welcomeText(){try{var sl=window.PMWelcomeSlides||[];var out=[];sl.forEach(function(s){if(/how to play|rules|good to know/i.test(s[0]||''))out.push(s[0]+'. '+((s[1]||[]).join(' ')));});return clean(out.join('\n'));}catch(e){return '';}}
+/* The narrator learns the How to Play + Rules slides up front: tapping
+   Narrate on the welcome speaks How to Play, Rules and Good to Know in
+   full (not just the slide on screen). Help panels speak their own text;
+   a 'More details' panel gets the basics first, then the details. */
+function narrationText(el){var wt=welcomeText();var isWelcome=!!(el.querySelector&&el.querySelector('.pmw-title'));if(isWelcome&&wt)return wt;var pt=panelText(el);if(wt&&(!pt||/^More details\b/i.test(pt)))return wt+(pt?' More details. '+pt.replace(/^More details\.?\s*/i,''):'');return pt||wt;}
 function start(btn,el){
  if(speaking){stop();return;}
  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){
@@ -1529,7 +1535,7 @@ function start(btn,el){
   btn.setAttribute('aria-pressed','false');
   setTimeout(function(){btn.textContent='🔊 Narrate';},2500);
   return;}
- var text=panelText(el);
+ var text=narrationText(el);
  if(!text){btn.textContent='🔇 Nothing to read';
   setTimeout(function(){btn.textContent='🔊 Narrate';},2000);return;}
  queue=chunks(text);if(!queue.length)return;
@@ -1542,16 +1548,16 @@ function start(btn,el){
  clearKeepAlive();
  keepAlive=setInterval(function(){
   if(!speaking){clearKeepAlive();return;}
-  try{if(speechSynthesis.paused)speechSynthesis.resume();}catch(e){}
+  try{if(speechSynthesis.paused)speechSynthesis.resume();
+   if(current&&!speechSynthesis.speaking&&!speechSynthesis.pending){
+    if(++quietChecks>=2){quietChecks=0;current=null;speakNext();}
+   }else quietChecks=0;
+  }catch(e){}
  },4000);
  // Stop if the panel/sheet/welcome is closed or hidden, or the slide changes.
  try{
-  var title0=el.querySelector&&el.querySelector('.pmw-title');
-  var titleText=title0?title0.textContent:'';
   var mo=new MutationObserver(function(){
    if(!document.contains(el)){stop();return;}
-   var t=el.querySelector&&el.querySelector('.pmw-title');
-   if(titleText&&t&&t.textContent!==titleText){stop();return;}
    var n=el;
    while(n&&n!==document.body){
     if(n.classList&&n.classList.contains('hidden')){stop();return;}
@@ -1606,7 +1612,7 @@ function scan(){
   var wrap=document.createElement('div');wrap.className='pm-narrate-wrap';
   var btn=document.createElement('button');btn.type='button';btn.className='pm-narrate-btn';
   btn.textContent='🔊 Narrate';btn.setAttribute('aria-pressed','false');
-  btn.setAttribute('aria-label','Narrate — hear this slide read aloud. Tap again to stop.');
+  btn.setAttribute('aria-label','Narrate — hear How to Play and Rules read aloud. Tap again to stop.');
   bindNarrate(btn,card);
   wrap.appendChild(btn);
   var body=card.querySelector('.pmw-body');
