@@ -1,5 +1,6 @@
-# PopMash Kernal Crazy 8s v1.3.3
+# PopMash Kernal Crazy 8s v1.3.4
 
+**v1.3.4:** 🥇🥈🥉 **Leaderboard medals** (Gregory Dec 25, 2026) — 1st 🥇 + 👑 crown beside the name, 2nd 🥈, 3rd 🥉, everyone else 🏆.
 **v1.3.3:** 🏆 **Leaderboard win prompt** (Gregory Dec 25, 2026) — after you win a match it asks “Save your score to the leaderboard?” Yes → fill in your username (prefilled) and it saves/opt-ins and shows on the board; No → nothing is published for that win, even if you were already opted in. Asked every win, no duplicates; leaving before answering asks again next visit.
 **v1.3.2:** 📧 Support & Suggest forms also send a backup copy to the PopMash backup folder.
 **v1.3.1:** 🔊 **Narrator learns How to Play + Rules** — tapping Narrate on the welcome now speaks How to Play, Rules and Good to Know in full (not just the slide on screen); flipping slides no longer stops it, a stuck/silent utterance is skipped after ~8s so narration keeps going, and poor network voices fall back to the device default voice.
