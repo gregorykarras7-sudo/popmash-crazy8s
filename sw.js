@@ -1,4 +1,4 @@
-const CACHE="popmashcrazy8s-v1.3.1";
+const CACHE="popmashcrazy8s-v1.3.2";
 const ASSETS=["./","./index.html","./manifest.json","./icon.svg","./logo.svg"];
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(CACHE).then(c=>Promise.allSettled(ASSETS.map(u=>c.add(new Request(u,{cache:"reload"}))))).then(()=>self.skipWaiting()));
