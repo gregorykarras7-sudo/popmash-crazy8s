@@ -54,7 +54,7 @@ button.alt,a.alt{background:#17172a;border-color:#e879f9;color:#fff}
 <a class="btn alt" href="../">← Crazy 8s</a>
 <a class="btn alt" href="https://popmash.pages.dev/vr/">🥽 VR Arcade</a>
 </div>
-<div class="small">VR v1.4.1 · </div><div class="small">Quest: Enter VR, point a controller at a glowing card and pull the trigger. Match the suit or rank — 8s are wild, then pick a suit. Tap the draw pile if you're stuck. No headset? Drag to look, tap a card.</div>
+<div class="small">VR v1.4.2 · </div><div class="small">Quest: Enter VR, point a controller at a glowing card and pull the trigger. Match the suit or rank — 8s are wild, then pick a suit. Tap the draw pile if you're stuck. No headset? Drag to look, tap a card.</div>
 </div>
 <script type="module">
 import * as THREE from 'three';
@@ -140,7 +140,61 @@ function textPanel(text,w,h,fg){const c=document.createElement('canvas');c.width
  const x=c.getContext('2d');x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';__drawWrapped(x,text,c.width/2,c.height/2,c.width-36,c.height-10,'900',c.height*.52);
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
  return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,transparent:true}));}
-const sign=textPanel('🃏 CRAZY 8s VR',4.4,.7,'#fde68a');sign.position.set(0,3.05,-4.6);scene.add(sign);
+/* Prominent in-world thumbnail banner: drawn canvas art only (no external
+   assets), high on the back wall above/behind the play area and menus.
+   Non-interactive, so it never blocks cards, buttons or the menu. */
+function makeGameBanner(){
+ const c=document.createElement('canvas');c.width=2048;c.height=560;
+ const x=c.getContext('2d'),W=2048,H=560;
+ const rr=(a,b,w,h,r)=>{x.beginPath();if(x.roundRect)x.roundRect(a,b,w,h,r);else x.rect(a,b,w,h);};
+ const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#1e1b4b');g.addColorStop(.55,'#7c2d12');g.addColorStop(1,'#1e1b4b');
+ rr(8,8,W-16,H-16,64);x.fillStyle=g;x.fill();
+ x.save();rr(8,8,W-16,H-16,64);x.clip();
+ x.globalAlpha=.16;x.fillStyle='#ffffff';x.textAlign='center';x.textBaseline='middle';
+ const suits=['♠','♥','♦','♣'];
+ for(let i=0;i<26;i++){x.font='900 '+(44+(i%4)*22)+'px system-ui';
+  x.fillText(suits[i%4],90+(i*173)%(W-140),70+(i*97)%(H-120));}
+ x.globalAlpha=1;
+ const glow=x.createRadialGradient(W/2,H/2,80,W/2,H/2,900);
+ glow.addColorStop(0,'rgba(255,255,255,.20)');glow.addColorStop(1,'rgba(255,255,255,0)');
+ x.fillStyle=glow;x.fillRect(0,0,W,H);
+ /* fanned thumbnail cards, left */
+ const cards=[["8", "♥", "#dc2626"], ["8", "♠", "#111827"], ["8", "♦", "#dc2626"]];
+ cards.forEach((cd,i)=>{x.save();x.translate(238+i*118,292+(i===1?-26:14));x.rotate((i-1)*.24);
+  x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=26;x.shadowOffsetY=12;
+  rr(-104,-148,208,296,26);x.fillStyle='#fffdf5';x.fill();x.shadowBlur=0;x.shadowOffsetY=0;
+  x.lineWidth=7;x.strokeStyle='#facc15';x.stroke();
+  x.fillStyle=cd[2];x.textAlign='center';x.textBaseline='middle';
+  x.font='900 104px system-ui';x.fillText(cd[0],0,-58);
+  x.font='900 118px system-ui';x.fillText(cd[1],0,62);x.restore();});
+ /* popcorn + art, right */
+ x.textAlign='center';x.textBaseline='middle';
+ x.font='230px system-ui';x.fillText('🍿',1812,232);
+ x.font='120px system-ui';x.fillText('🃏',1812,424);
+ /* titles */
+ x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=14;x.shadowOffsetY=6;
+ x.fillStyle='#facc15';x.font='900 62px system-ui';
+ x.fillText('🍿  POPMASH GAMES  🍿',1036,92);
+ let ts=196;x.font='900 '+ts+'px system-ui';
+ while(x.measureText('CRAZY 8s').width>940&&ts>80){ts-=8;x.font='900 '+ts+'px system-ui';}
+ x.fillStyle='#ffffff';x.strokeStyle='#e879f9';x.lineWidth=4;
+ x.fillText('CRAZY 8s',1036,252);x.strokeText('CRAZY 8s',1036,252);
+ x.shadowBlur=8;x.fillStyle='#e879f9';x.font='900 58px system-ui';
+ x.fillText('VR · KERNAL CRAZY 8s',1036,382);
+ x.fillStyle='#fef9c3';let gs=46;x.font='800 '+gs+'px system-ui';
+ while(x.measureText('Match suit or number · 8s are wild · empty your hand first').width>980&&gs>26){gs-=2;x.font='800 '+gs+'px system-ui';}
+ x.fillText('Match suit or number · 8s are wild · empty your hand first',1036,462);
+ x.fillStyle='#ffffff';x.font='800 40px system-ui';
+ x.fillText('Pop in. Play free.',1036,518);
+ x.shadowBlur=0;x.shadowOffsetY=0;x.restore();
+ rr(14,14,W-28,H-28,58);x.lineWidth=12;x.strokeStyle='#facc15';x.stroke();
+ rr(38,38,W-76,H-76,44);x.lineWidth=4;x.strokeStyle='#e879f9';x.stroke();
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(6.0,1.64),
+  new THREE.MeshBasicMaterial({map:t,transparent:true,fog:false}));
+ m.name='gameBanner';return m;
+}
+const sign=makeGameBanner();sign.position.set(0,3.42,-5.3);sign.rotation.x=.10;scene.add(sign);
 const statusCanvas=document.createElement('canvas');statusCanvas.width=1400;statusCanvas.height=264;
 const statusTex=new THREE.CanvasTexture(statusCanvas);statusTex.colorSpace=THREE.SRGBColorSpace;
 const statusPanel=new THREE.Mesh(new THREE.PlaneGeometry(2.1,.4),new THREE.MeshBasicMaterial({map:statusTex,transparent:true}));
@@ -266,7 +320,7 @@ renderer.setAnimationLoop(()=>{if(!renderer.xr.isPresenting){camera.rotation.ord
    const h=hitAction(ray);ctl.userData.line.scale.z=h?h.dist:4;
    if(h&&(!best||h.dist<best.dist))best=h;}
   setHover(window.__vrGrabbed?null:(best?best.group:null));}
- sign.position.y=3.05+Math.sin(performance.now()*.001)*.05;renderer.render(scene,camera);});
+ sign.position.y=3.42+Math.sin(performance.now()*.001)*.05;renderer.render(scene,camera);});
 
 /* --- text fit: word-wrap + shrink so panel text never clips --- */
 function __wrapLines(x,text,maxW){const words=String(text).split(/\s+/).filter(Boolean);const lines=[];let cur='';
