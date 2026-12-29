@@ -110,7 +110,7 @@ footer{text-align:center;color:#6f7bb8;font-weight:600;margin-top:24px}footer a{
 @media (max-width:480px){.pcard{width:62px;height:90px}.pcard .mid{font-size:36px}.pcard.big{width:80px;height:114px}.hand{min-height:100px}.pcard .pips{inset:9px 15px}.pcard .pips span{font-size:15px}.pcard .pips.dense span{font-size:13px}.pcard.big .pips span{font-size:19px}.pcard.big .pips.dense span{font-size:16px}.pcard .acepip{font-size:48px}.pcard.big .acepip{font-size:60px}.pcard .facepip{inset:15px 13px}.pcard .facepip b{font-size:31px}.pcard .facepip span{font-size:22px}}
 #settingsBox{margin:12px auto;max-width:560px}#settingsBox>summary{cursor:pointer;list-style:none;font-weight:900;font-size:16px;color:var(--gold);background:rgba(0,0,0,.3);border:2px solid var(--line);border-radius:999px;padding:11px 18px}#settingsBox>summary::-webkit-details-marker{display:none}#settingsBox>summary:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}#settingsBox[open]>summary{border-color:var(--gold)}
 </style></head><body><nav style="text-align:center;padding:12px 14px 0"><a id="popmash-home-top" href="https://popmash.pages.dev/?src=popmashcrazy8s-home" aria-label="Go to PopMash home screen" title="PopMash home" style="display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border-radius:999px;background:linear-gradient(180deg,#ffd95e,#ffb703);color:#231400;font:800 15px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.7);border:2px solid rgba(255,255,255,.85)">🍿🏠 PopMash Home</a></nav><div class="wrap">
-<header><img id="gameLogo" src="logo.svg" width="512" height="512" decoding="async" alt="PopMash Kernal Crazy 8s logo — giant popcorn 8 with countdown clock"><h1>🍿 POPMASH KERNAL CRAZY 8s 🃏</h1><div class="tag">Match suit or rank — 8s are WILD!</div></header>
+<header><img id="gameLogo" src="logo.svg" width="512" height="512" decoding="async" alt="PopMash Kernal Crazy 8s logo — giant popcorn 8 with countdown clock"><h1>🍿 POPMASH KERNAL CRAZY 8s 🃏</h1><div class="tag">Match suit or rank — 8s are WILD!</div><div style="text-align:center;margin:10px 0 2px"><a href="vr/" title="Play Crazy 8s in VR (Quest)" style="display:inline-block;padding:11px 24px;border-radius:999px;background:linear-gradient(180deg,#c084fc,#7c3aed);color:#fff;font-weight:900;font-size:16px;text-decoration:none;box-shadow:0 4px 16px rgba(124,58,237,.5);border:2px solid rgba(255,255,255,.7)">🥽 Play in VR</a></div></header>
 <section id="home" class="card center">
 <p class="muted" id="introRules"></p>
 <div class="modes" role="group" aria-label="Game mode">
@@ -218,12 +218,12 @@ footer{text-align:center;color:#6f7bb8;font-weight:600;margin-top:24px}footer a{
 <button type="button" data-pmf-suggest class="btn small gold">💡 Suggest a Game</button>
 <button type="button" data-support-feedback class="btn small ghost">💬 Support &amp; Feedback</button>
 </div>
-<p style="margin-top:10px">PopMash Kernal Crazy 8s · a <a href="https://popmash.pages.dev/?src=popmashcrazy8s">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.3.5</span></p>
+<p style="margin-top:10px">PopMash Kernal Crazy 8s · a <a href="https://popmash.pages.dev/?src=popmashcrazy8s">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.3.6</span></p>
 </footer>
 </div>
 <script>
 'use strict';
-var APP_VERSION='v1.3.5';
+var APP_VERSION='v1.3.6';
 var $=function(id){return document.getElementById(id)};
 var SUITS={S:'♠️',H:'♥️',D:'♦️',C:'♣️'},SUITNAME={S:'Spades',H:'Hearts',D:'Diamonds',C:'Clubs'};
 var RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
@@ -1183,7 +1183,7 @@ window.PopMashLeaderboard={record:record,promptWin:promptWin,state:function(){re
 })();
 </script>
 
-<!-- PopMash Support & Suggest popup v1.3.5 -->
+<!-- PopMash Support & Suggest popup v1.3.6 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -1211,7 +1211,7 @@ window.PopMashLeaderboard={record:record,promptWin:promptWin,state:function(){re
 </div>
 <script>
 (function(){
- var APP='PopMash Kernal Crazy 8s', VER='v1.3.5', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
+ var APP='PopMash Kernal Crazy 8s', VER='v1.3.6', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}

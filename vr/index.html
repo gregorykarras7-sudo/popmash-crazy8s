@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Crazy 8s VR — PopMash Games</title>
+<meta name="description" content="Play Crazy 8s in immersive VR — match suit or rank, 8s are wild, vs the bot.">
+<link rel="icon" href="../icon.svg">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0a0c28;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+canvas{display:block}
+#ui{position:fixed;inset:auto 0 0 0;display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px;background:linear-gradient(transparent,rgba(5,5,30,.94) 35%);z-index:5;text-align:center}
+h1{margin:0;font-size:26px}h1 span{color:#facc15}
+#status{font-size:15px;color:#e2e8f0;min-height:20px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+button,a.btn{border:2px solid #facc15;background:#854d0e;color:#fff;font-weight:800;font-size:16px;padding:12px 22px;border-radius:999px;cursor:pointer;text-decoration:none}
+button:disabled{opacity:.45}
+button.alt,a.alt{background:#17172a;border-color:#e879f9;color:#fff}
+.small{font-size:12px;color:#a5b4fc;max-width:640px}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head><body>
+<div id="ui">
+<h1>🃏 Crazy <span>8s</span> VR</h1>
+<div id="status">Loading cards…</div>
+<div class="row">
+<button id="enter" disabled>🥽 Enter VR</button>
+<button id="new" class="alt">↻ New game</button>
+<a class="btn alt" href="../">← Crazy 8s</a>
+<a class="btn alt" href="https://popmash.pages.dev/vr/">🥽 VR Arcade</a>
+</div>
+<div class="small">Quest: Enter VR, point a controller at a glowing card and pull the trigger. Match the suit or rank — 8s are wild, then pick a suit. Tap the draw pile if you're stuck. No headset? Drag to look, tap a card.</div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+const statusEl=document.getElementById('status');
+const SUITS=['S','H','D','C'],SYM={S:'♠',H:'♥',D:'♦',C:'♣'},NAME={S:'Spades',H:'Hearts',D:'Diamonds',C:'Clubs'};
+const RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+let deck=[],hand=[],bot=[],discard=[],suit='S',turn='you',over=false,picking=false,drew=false,scores={you:0,bot:0},busy=false,gen=0;
+const later=(fn,ms)=>{const g=gen;setTimeout(()=>{if(g===gen)fn();},ms);};
+const top=()=>discard[discard.length-1];
+const playable=c=>c.r==='8'||c.s===suit||c.r===top().r;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function drawCard(who){if(!deck.length){const t=discard.pop();deck=shuffle(discard);discard=[t];}
+ if(!deck.length)return null;const c=deck.pop();who.push(c);return c;}
+function reset(){gen++;deck=shuffle(SUITS.flatMap(s=>RANKS.map(r=>({s,r}))));
+ hand=[];bot=[];discard=[];over=false;picking=false;drew=false;busy=false;turn='you';
+ for(let i=0;i<7;i++){hand.push(deck.pop());bot.push(deck.pop());}
+ let start=deck.pop();while(start.r==='8'){deck.unshift(start);start=deck.pop();}
+ discard=[start];suit=start.s;sync();setStatus('Your turn — match '+SYM[suit]+' '+NAME[suit]+' or '+start.r);}
+function endTurn(){drew=false;if(over)return;
+ if(turn==='you'){turn='bot';sync();setStatus('Bot is thinking…');busy=true;later(botTurn,900);}
+ else{turn='you';sync();setStatus('Your turn — match '+SYM[suit]+' '+NAME[suit]+' or '+top().r);}}
+function playCard(who,idx){const c=who.splice(idx,1)[0];discard.push(c);suit=c.s;
+ if(!who.length){over=true;busy=false;const you=who===hand;scores[you?'you':'bot']++;
+  sync();setStatus(you?'🎉 You win! You emptied your hand.':'🤖 Bot wins — it emptied its hand.');return c;}
+ return c;}
+function pickSuit(s){if(!picking)return;picking=false;suit=s;sync();
+ setStatus('Suit is now '+SYM[s]+' '+NAME[s]);busy=true;later(endTurn,500);}
+function tapCard(i){if(over||busy||picking||turn!=='you')return;const c=hand[i];if(!c)return;
+ if(!playable(c)){setStatus(c.r+SYM[c.s]+" doesn't match — need "+SYM[suit]+' or '+top().r+' (8s wild)');return;}
+ const played=playCard(hand,i);if(over)return;
+ if(played.r==='8'){picking=true;sync();setStatus('🌈 Wild 8! Pick a suit');}
+ else endTurn();}
+function tapDraw(){if(over||busy||picking||turn!=='you'||drew)return;
+ const c=drawCard(hand);drew=true;sync();
+ if(c&&playable(c))setStatus('Drew '+c.r+SYM[c.s]+' — play a card or tap PASS');
+ else{setStatus(c?('Drew '+c.r+SYM[c.s]+" — no match, passing"):'No cards left — passing');
+  busy=true;later(()=>{busy=false;endTurn();},900);}}
+function tapPass(){if(over||busy||picking||turn!=='you'||!drew)return;endTurn();}
+function botTurn(){if(over)return;busy=false;
+ let idx=bot.findIndex(c=>c.r!=='8'&&playable(c));
+ if(idx<0)idx=bot.findIndex(c=>c.r==='8');
+ if(idx<0){const c=drawCard(bot);sync();
+  if(c&&playable(c)){setStatus('Bot drew, then plays '+c.r+SYM[c.s]);busy=true;
+   later(()=>{busy=false;botPlay(bot.indexOf(c));},800);return;}
+  setStatus('Bot drew a card and passes');busy=true;later(()=>{busy=false;endTurn();},800);return;}
+ botPlay(idx);}
+function botPlay(idx){if(idx<0||over)return;const c=playCard(bot,idx);if(over)return;
+ if(c.r==='8'){const counts={S:0,H:0,D:0,C:0};bot.forEach(x=>counts[x.s]++);
+  suit=SUITS.reduce((a,s)=>counts[s]>counts[a]?s:a,'S');
+  sync();setStatus('Bot plays wild 8 — suit is '+SYM[suit]+' '+NAME[suit]);}
+ else{sync();setStatus('Bot plays '+c.r+SYM[c.s]+' · '+bot.length+' left');}
+ busy=true;later(()=>{busy=false;endTurn();},950);}
+
+/* ---------- scene (same pattern as LuminaChess VR) ---------- */
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.xr.enabled=true;
+document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x0a0c28);scene.fog=new THREE.Fog(0x0a0c28,7,22);
+const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,100);
+const rig=new THREE.Group();rig.position.set(0,1.55,.65);rig.add(camera);scene.add(rig);
+scene.add(new THREE.HemisphereLight(0xffffff,0x332255,1.8));
+const glow=new THREE.PointLight(0xfacc15,26,18);glow.position.set(0,3.2,-1.5);scene.add(glow);
+const glow2=new THREE.PointLight(0xe879f9,16,14);glow2.position.set(2.4,2.2,-2);scene.add(glow2);
+const floor=new THREE.Mesh(new THREE.CircleGeometry(8,64),new THREE.MeshStandardMaterial({color:0x141038,roughness:.4,metalness:.2}));
+floor.rotation.x=-Math.PI/2;scene.add(floor);
+const grid=new THREE.PolarGridHelper(8,16,8,64,0xf59e0b,0x334155);grid.position.y=.01;scene.add(grid);
+const wall=new THREE.Mesh(new THREE.CylinderGeometry(8,8,5,48,1,true),new THREE.MeshStandardMaterial({color:0x0d0a30,side:THREE.BackSide}));
+wall.position.y=2.5;scene.add(wall);
+function textPanel(text,w,h,fg){const c=document.createElement('canvas');c.width=1024;c.height=Math.round(1024*h/w);
+ const x=c.getContext('2d');x.fillStyle=fg;x.font='900 '+(c.height*.5)+'px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText(text,c.width/2,c.height/2);
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
+ return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,transparent:true}));}
+const sign=textPanel('🃏 CRAZY 8s VR',4.4,.7,'#fde68a');sign.position.set(0,3.05,-4.6);scene.add(sign);
+const statusCanvas=document.createElement('canvas');statusCanvas.width=1400;statusCanvas.height=150;
+const statusTex=new THREE.CanvasTexture(statusCanvas);statusTex.colorSpace=THREE.SRGBColorSpace;
+const statusPanel=new THREE.Mesh(new THREE.PlaneGeometry(2.1,.225),new THREE.MeshBasicMaterial({map:statusTex,transparent:true}));
+statusPanel.position.set(0,2.08,-1.7);scene.add(statusPanel);
+function setStatus(s){statusEl.textContent=s;const x=statusCanvas.getContext('2d');
+ x.clearRect(0,0,1400,150);x.fillStyle='rgba(20,12,4,.9)';x.beginPath();
+ if(x.roundRect)x.roundRect(6,6,1388,138,36);else x.rect(6,6,1388,138);x.fill();
+ x.strokeStyle='#facc15';x.lineWidth=5;x.stroke();x.fillStyle='#fffbeb';x.textAlign='center';x.textBaseline='middle';
+ let fs=54;x.font='800 '+fs+'px system-ui';while(x.measureText(s).width>1320&&fs>26){fs-=3;x.font='800 '+fs+'px system-ui';}
+ x.fillText(s,700,78);statusTex.needsUpdate=true;}
+const table=new THREE.Mesh(new THREE.CylinderGeometry(.95,.75,.82,36),new THREE.MeshStandardMaterial({color:0x14532d,roughness:.55,metalness:.1}));
+table.position.set(0,.41,-1.15);scene.add(table);
+const felt=new THREE.Mesh(new THREE.CylinderGeometry(.98,.98,.04,36),new THREE.MeshStandardMaterial({color:0x166534,roughness:.8}));
+felt.position.set(0,.84,-1.15);scene.add(felt);
+
+/* cards */
+const interact=[];let dyn=new THREE.Group();scene.add(dyn);
+function cardTexture(c,glowCard){const cv=document.createElement('canvas');cv.width=256;cv.height=360;
+ const x=cv.getContext('2d');const red=c.s==='H'||c.s==='D';
+ x.fillStyle='#fffdf5';x.beginPath();if(x.roundRect)x.roundRect(4,4,248,352,26);else x.rect(4,4,248,352);x.fill();
+ x.lineWidth=glowCard?14:6;x.strokeStyle=glowCard?'#22c55e':(c.r==='8'?'#e879f9':'#94a3b8');x.stroke();
+ x.fillStyle=red?'#dc2626':'#111827';x.textAlign='center';
+ x.font='900 74px system-ui';x.fillText(c.r,58,72);x.font='900 58px system-ui';x.fillText(SYM[c.s],58,132);
+ x.font='900 150px system-ui';x.fillText(SYM[c.s],128,238);
+ x.font='900 64px system-ui';x.fillText(c.r,128,322);
+ if(c.r==='8'){x.fillStyle='#a21caf';x.font='900 34px system-ui';x.fillText('WILD',128,52);}
+ const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t;}
+function backTexture(){const cv=document.createElement('canvas');cv.width=256;cv.height=360;const x=cv.getContext('2d');
+ x.fillStyle='#7c2d12';x.beginPath();if(x.roundRect)x.roundRect(4,4,248,352,26);else x.rect(4,4,248,352);x.fill();
+ x.lineWidth=8;x.strokeStyle='#facc15';x.stroke();x.fillStyle='#fde68a';x.textAlign='center';
+ x.font='900 110px system-ui';x.fillText('🍿',128,190);x.font='900 64px system-ui';x.fillText('8',128,290);
+ const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t;}
+const backTex=backTexture();
+function cardMesh(c,w,glowCard){const g=new THREE.Group();
+ const face=new THREE.Mesh(new THREE.BoxGeometry(w,w*1.4,.012),
+  [0,0,0,0,1,2].map(i=>new THREE.MeshStandardMaterial({
+   map:i===4?cardTexture(c,glowCard):(i===5?backTex:null),
+   color:i<4?0xf8fafc:0xffffff,roughness:.5})));
+ g.add(face);return g;}
+function backMesh(w){const g=new THREE.Group();
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,w*1.4,.012),
+  [0,0,0,0,1,2].map(i=>new THREE.MeshStandardMaterial({map:i>=4?backTex:null,color:i<4?0x7c2d12:0xffffff,roughness:.5})));
+ g.add(m);return g;}
+function button3D(label,x,y,z,color,action){const g=new THREE.Group();g.position.set(x,y,z);
+ const bg=new THREE.Mesh(new THREE.BoxGeometry(.42,.15,.03),new THREE.MeshStandardMaterial({color,roughness:.4,emissive:color,emissiveIntensity:.25}));
+ g.add(bg);const t=textPanel(label,.4,.13,'#ffffff');t.position.z=.02;g.add(t);
+ g.userData.action=action;dyn.add(g);interact.push(g);return g;}
+function sync(){scene.remove(dyn);dyn=new THREE.Group();scene.add(dyn);interact.length=0;hovered=null;
+ /* discard + draw pile on the table */
+ const d=cardMesh(top(),.24,false);d.position.set(.22,1.03,-1.18);d.rotation.set(-.5,0,.06);dyn.add(d);
+ const pile=backMesh(.24);pile.position.set(-.28,1.03,-1.18);pile.rotation.set(-.5,0,-.05);
+ pile.userData.action=tapDraw;dyn.add(pile);interact.push(pile);
+ const dl=textPanel('DRAW ('+deck.length+')',.42,.1,'#fde68a');dl.position.set(-.28,.86,-.95);dl.rotation.x=-.4;dyn.add(dl);
+ const suitLbl=textPanel('Suit: '+SYM[suit]+' '+NAME[suit]+(top().r==='8'?' (wild)':''),.85,.13,(suit==='H'||suit==='D')?'#fca5a5':'#e2e8f0');
+ suitLbl.position.set(.22,1.38,-1.3);dyn.add(suitLbl);
+ /* bot hand backs across the table */
+ const bn=Math.min(bot.length,12);
+ for(let i=0;i<bn;i++){const b=backMesh(.15);
+  b.position.set((i-(bn-1)/2)*.105,1.28,-1.95);b.rotation.y=Math.PI;b.rotation.x=.18;dyn.add(b);}
+ const bl=textPanel('🤖 Bot · '+bot.length+' cards',.8,.13,'#f0abfc');bl.position.set(0,1.62,-1.95);dyn.add(bl);
+ /* player hand, fanned low in front */
+ const n=hand.length,spread=Math.min(.17,1.5/Math.max(n,1));
+ hand.forEach((c,i)=>{const can=turn==='you'&&!over&&!picking&&playable(c);
+  const m=cardMesh(c,.21,can);
+  m.position.set((i-(n-1)/2)*spread,can?1.0:.93,-.78+Math.abs(i-(n-1)/2)*.012);
+  m.rotation.set(-.28,0,(i-(n-1)/2)*-.035);
+  m.userData.action=()=>tapCard(i);dyn.add(m);interact.push(m);});
+ const yl=textPanel('🍿 You · '+hand.length+' cards · wins '+scores.you+'–'+scores.bot,1.05,.12,'#fde68a');
+ yl.position.set(0,.68,-.8);dyn.add(yl);
+ if(picking){SUITS.forEach((s,i)=>button3D(SYM[s]+' '+NAME[s],(i-1.5)*.5,1.52,-1.25,
+   (s==='H'||s==='D')?0x991b1b:0x1e293b,()=>pickSuit(s)));}
+ if(drew&&turn==='you'&&!over&&!picking)button3D('⏭ PASS',.72,1.05,-1.05,0x854d0e,tapPass);
+ if(over)button3D('↻ PLAY AGAIN',0,1.5,-1.25,0x166534,reset);
+ button3D('↻ NEW GAME',-1.05,1.5,-1.5,0x334155,reset);}
+
+/* picking: controller rays (both hands, hover highlight) + fallback tap */
+const raycaster=new THREE.Raycaster(),tempM=new THREE.Matrix4();let hovered=null;
+function setHover(g){if(hovered===g)return;if(hovered)hovered.scale.setScalar(1);
+ hovered=g;if(hovered)hovered.scale.setScalar(1.12);}
+function hitAction(ray){raycaster.ray.copy(ray);
+ const hits=raycaster.intersectObjects(interact,true);
+ for(const h of hits){let o=h.object;while(o&&!o.userData.action)o=o.parent;
+  if(o)return{group:o,dist:h.distance};}return null;}
+function pick(ray){const h=hitAction(ray);if(h)h.group.userData.action();}
+const controllers=[];
+[0,1].forEach(i=>{const ctl=renderer.xr.getController(i);
+ const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),new THREE.Vector3(0,0,-1)]),
+  new THREE.LineBasicMaterial({color:0xfacc15}));line.scale.z=4;ctl.add(line);
+ const dot=new THREE.Mesh(new THREE.SphereGeometry(.012,10,8),new THREE.MeshBasicMaterial({color:0xfacc15}));
+ dot.position.z=-.05;ctl.add(dot);ctl.userData.line=line;controllers.push(ctl);
+ ctl.addEventListener('selectstart',()=>{tempM.identity().extractRotation(ctl.matrixWorld);
+  pick(new THREE.Ray(new THREE.Vector3().setFromMatrixPosition(ctl.matrixWorld),
+   new THREE.Vector3(0,0,-1).applyMatrix4(tempM)));});
+ rig.add(ctl);});
+let drag=null,moved=0,yaw=0,pitch=-.3;
+addEventListener('pointerdown',e=>{if(e.target.closest('#ui'))return;drag=[e.clientX,e.clientY];moved=0;});
+addEventListener('pointermove',e=>{if(!drag){if(!renderer.xr.isPresenting){const m=new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);raycaster.setFromCamera(m,camera);const h=hitAction(raycaster.ray);setHover(h?h.group:null);}return;}const dx=e.clientX-drag[0],dy=e.clientY-drag[1];
+ moved+=Math.abs(dx)+Math.abs(dy);yaw=Math.max(-.9,Math.min(.9,yaw-dx*.004));pitch=Math.max(-1,Math.min(.25,pitch-dy*.004));drag=[e.clientX,e.clientY];});
+addEventListener('pointerup',e=>{const wasDrag=moved>8;drag=null;
+ if(wasDrag||renderer.xr.isPresenting||e.target.closest('#ui'))return;
+ const mouse=new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);
+ raycaster.setFromCamera(mouse,camera);pick(raycaster.ray);});
+document.getElementById('new').onclick=()=>reset();
+const enterBtn=document.getElementById('enter');
+if(navigator.xr){navigator.xr.isSessionSupported('immersive-vr').then(ok=>{enterBtn.disabled=!ok;}).catch(()=>{});}
+enterBtn.onclick=async()=>{try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});
+ await renderer.xr.setSession(s);document.getElementById('ui').style.display='none';
+ s.addEventListener('end',()=>{document.getElementById('ui').style.display='flex';});}
+ catch(e){setStatus('VR could not start: '+e.message);}};
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+reset();
+renderer.setAnimationLoop(()=>{if(!renderer.xr.isPresenting){camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;}
+ else{let best=null;for(const ctl of controllers){tempM.identity().extractRotation(ctl.matrixWorld);
+   const ray=new THREE.Ray(new THREE.Vector3().setFromMatrixPosition(ctl.matrixWorld),
+    new THREE.Vector3(0,0,-1).applyMatrix4(tempM));
+   const h=hitAction(ray);ctl.userData.line.scale.z=h?h.dist:4;
+   if(h&&(!best||h.dist<best.dist))best=h;}
+  setHover(best?best.group:null);}
+ sign.position.y=3.05+Math.sin(performance.now()*.001)*.05;renderer.render(scene,camera);});
+</script></body></html>
