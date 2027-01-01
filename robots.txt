@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://popmashcrazy8s.pages.dev/sitemap.xml

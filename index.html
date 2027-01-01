@@ -7,7 +7,8 @@
 <link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="manifest" href="manifest.json">
 <meta property="og:type" content="website"><meta property="og:title" content="PopMash Kernal Crazy 8s — Classic + Countdown">
 <meta property="og:description" content="Match suit or rank, drop a wild 8, empty your hand! Classic + Countdown modes, 2–5 players vs computers or friends. Free, no download.">
-<meta property="og:url" content="https://popmashcrazy8s.pages.dev/"><meta property="og:image" content="https://popmashcrazy8s.pages.dev/og-card.svg">
+<meta property="og:url" content="https://popmashcrazy8s.pages.dev/">
+<link rel="canonical" href="https://popmashcrazy8s.pages.dev/" /><meta property="og:image" content="https://popmashcrazy8s.pages.dev/og-card.svg">
 <meta name="twitter:card" content="summary_large_image">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -218,12 +219,12 @@ footer{text-align:center;color:#6f7bb8;font-weight:600;margin-top:24px}footer a{
 <button type="button" data-pmf-suggest class="btn small gold">💡 Suggest a Game</button>
 <button type="button" data-support-feedback class="btn small ghost">💬 Support &amp; Feedback</button>
 </div>
-<p style="margin-top:10px">PopMash Kernal Crazy 8s · a <a href="https://popmash.pages.dev/?src=popmashcrazy8s">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.4.2</span></p>
+<p style="margin-top:10px">PopMash Kernal Crazy 8s · a <a href="https://popmash.pages.dev/?src=popmashcrazy8s">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.4.3</span></p>
 </footer>
 </div>
 <script>
 'use strict';
-var APP_VERSION='v1.4.2';
+var APP_VERSION='v1.4.3';
 var $=function(id){return document.getElementById(id)};
 var SUITS={S:'♠️',H:'♥️',D:'♦️',C:'♣️'},SUITNAME={S:'Spades',H:'Hearts',D:'Diamonds',C:'Clubs'};
 var RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
@@ -1183,7 +1184,7 @@ window.PopMashLeaderboard={record:record,promptWin:promptWin,state:function(){re
 })();
 </script>
 
-<!-- PopMash Support & Suggest popup v1.4.2 -->
+<!-- PopMash Support & Suggest popup v1.4.3 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -1211,7 +1212,7 @@ window.PopMashLeaderboard={record:record,promptWin:promptWin,state:function(){re
 </div>
 <script>
 (function(){
- var APP='PopMash Kernal Crazy 8s', VER='v1.4.2', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
+ var APP='PopMash Kernal Crazy 8s', VER='v1.4.3', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
